@@ -7,23 +7,61 @@
     <meta name="description" content="Учебная копия торговой площадки Steam. Демонстрационный проект, реальные платежи не принимаются.">
     <style>
         :root {
-            --bg-main: #1b2838;
-            --bg-secondary: #171a21;
-            --bg-card: #0e141d;
-            --accent-blue: #66c0f4;
-            --btn-green: #5c7e10;
-            --btn-green-hover: #7ea617;
-            --text-main: #c6d4df;
+            /* Неоновая тёмная тема */
+            --bg-main: #0d0b14;
+            --bg-secondary: #13101d;
+            --bg-card: #171327;
+            --accent: #a855f7;          /* основной неон — фиолетовый */
+            --accent-2: #ec4899;        /* вторичный неон — розовый */
+            --btn-primary: #8b2fd6;
+            --btn-primary-hover: #a855f7;
+            --money: #4ade80;           /* суммы и прибыль */
+            --text-main: #c9c3dd;
             --text-bright: #ffffff;
-            --text-dim: #8f98a0;
-            --border-color: #2a475e;
-            --danger: #a31010;
+            --text-dim: #8b84a3;
+            --border-color: #2a2140;
+            --danger: #b91c4a;
 
-            /* Rarity Colors */
+            /* Rarity Colors — канонические цвета редкости CS2 */
             --rarity-covert: #eb4b4b;
             --rarity-classified: #d32ce6;
             --rarity-restricted: #8847ff;
             --rarity-milspec: #4b69ff;
+        }
+
+        /* ===== Анимации ===== */
+        @keyframes tabIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: none; }
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(18px) scale(0.97); }
+            to   { opacity: 1; transform: none; }
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.96); }
+            to   { opacity: 1; transform: none; }
+        }
+
+        @keyframes overlayIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: none; }
+        }
+
+        /* Если человек просил систему убрать анимации — уважаем настройку */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+            }
         }
 
         * {
@@ -35,6 +73,11 @@
 
         body {
             background-color: var(--bg-main);
+            /* мягкая неоновая подсветка по углам страницы */
+            background-image:
+                radial-gradient(60vw 40vh at 15% -5%, rgba(168, 85, 247, 0.16), transparent 70%),
+                radial-gradient(50vw 35vh at 90% 0%, rgba(236, 72, 153, 0.12), transparent 70%);
+            background-attachment: fixed;
             color: var(--text-main);
             display: flex;
             flex-direction: column;
@@ -68,7 +111,7 @@
             cursor: pointer;
         }
 
-        .logo span { color: var(--accent-blue); }
+        .logo span { color: var(--accent); }
 
         nav { display: flex; gap: 20px; }
 
@@ -106,14 +149,14 @@
         }
 
         .balance-amount {
-            color: #a4d007;
+            color: var(--money);
             font-weight: bold;
             font-size: 15px;
             font-variant-numeric: tabular-nums;
         }
 
         .btn-deposit {
-            background: linear-gradient(to bottom, #799905 5%, #536904 95%);
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
             color: var(--text-bright);
             border: none;
             padding: 6px 12px;
@@ -124,13 +167,16 @@
             transition: 0.2s;
         }
 
-        .btn-deposit:hover { background: linear-gradient(to bottom, #8ed100 5%, #6a8c00 95%); }
+        .btn-deposit:hover {
+            background: linear-gradient(135deg, #c084fc 0%, #f472b6 100%);
+            box-shadow: 0 0 14px rgba(168, 85, 247, 0.6);
+        }
 
         .user-avatar {
             width: 32px;
             height: 32px;
             border-radius: 3px;
-            border: 1px solid var(--accent-blue);
+            border: 1px solid var(--accent);
         }
 
         /* MAIN CONTAINER */
@@ -167,7 +213,7 @@
 
         .search-input { flex-grow: 1; min-width: 200px; }
 
-        .search-input:focus, .select-filter:focus { border-color: var(--accent-blue); }
+        .search-input:focus, .select-filter:focus { border-color: var(--accent); }
 
         .results-line {
             font-size: 13px;
@@ -191,12 +237,18 @@
             flex-direction: column;
             transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
             position: relative;
+            /* появление карточки; --i задаётся из JS для эффекта каскада */
+            animation: cardIn 0.34s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+            animation-delay: calc(var(--i, 0) * 28ms);
         }
 
         .skin-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
-            border-color: var(--accent-blue);
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow:
+                0 0 0 1px var(--accent),
+                0 0 22px rgba(168, 85, 247, 0.45),
+                0 10px 28px rgba(0, 0, 0, 0.6);
         }
 
         .skin-rarity-bar { height: 4px; width: 100%; }
@@ -207,7 +259,7 @@
             align-items: center;
             justify-content: center;
             padding: 15px;
-            background: radial-gradient(circle, rgba(42,71,94,0.3) 0%, rgba(14,20,29,0.8) 100%);
+            background: radial-gradient(circle, rgba(168,85,247,0.18) 0%, rgba(13,11,20,0.9) 100%);
             cursor: pointer;
         }
 
@@ -242,7 +294,7 @@
             cursor: pointer;
         }
 
-        .skin-name:hover { color: var(--accent-blue); }
+        .skin-name:hover { color: var(--accent); }
 
         .skin-meta {
             display: flex;
@@ -254,9 +306,9 @@
 
         .skin-wear {
             font-size: 11px;
-            color: var(--accent-blue);
+            color: var(--accent);
             display: inline-block;
-            background: rgba(102, 192, 244, 0.1);
+            background: rgba(168, 85, 247, 0.14);
             padding: 2px 6px;
             border-radius: 2px;
         }
@@ -286,23 +338,27 @@
         }
 
         .btn-buy {
-            background-color: var(--btn-green);
+            background: linear-gradient(135deg, var(--btn-primary) 0%, var(--accent-2) 100%);
             color: var(--text-bright);
             border: none;
             padding: 8px 14px;
-            border-radius: 2px;
+            border-radius: 3px;
             font-weight: bold;
             cursor: pointer;
             transition: 0.2s;
             font-size: 13px;
         }
 
-        .btn-buy:hover:not(:disabled) { background-color: var(--btn-green-hover); }
+        .btn-buy:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--btn-primary-hover) 0%, #f472b6 100%);
+            box-shadow: 0 0 16px rgba(168, 85, 247, 0.55);
+        }
 
         .btn-buy:disabled {
-            background-color: #3a4049;
-            color: #6b737c;
+            background: #241e36;
+            color: #6b6484;
             cursor: not-allowed;
+            box-shadow: none;
         }
 
         .btn-secondary {
@@ -342,7 +398,7 @@
             width: 80px;
             height: 80px;
             border-radius: 4px;
-            border: 2px solid var(--accent-blue);
+            border: 2px solid var(--accent);
         }
 
         .profile-details h2 { color: var(--text-bright); margin-bottom: 5px; }
@@ -372,7 +428,7 @@
             color: var(--text-dim);
         }
 
-        .inventory-value b { color: #a4d007; font-variant-numeric: tabular-nums; }
+        .inventory-value b { color: var(--money); font-variant-numeric: tabular-nums; }
 
         /* MODAL */
         .modal-overlay {
@@ -436,8 +492,9 @@
         }
 
         .payment-btn.selected {
-            border-color: var(--accent-blue);
-            background: rgba(102, 192, 244, 0.1);
+            border-color: var(--accent);
+            background: rgba(168, 85, 247, 0.16);
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.35);
         }
 
         .field-error {
@@ -453,7 +510,7 @@
         .detail-img {
             flex: 0 0 240px;
             height: 150px;
-            background: radial-gradient(circle, rgba(42,71,94,0.35) 0%, rgba(14,20,29,0.85) 100%);
+            background: radial-gradient(circle, rgba(168,85,247,0.2) 0%, rgba(13,11,20,0.92) 100%);
             border: 1px solid var(--border-color);
             border-radius: 4px;
             display: flex;
@@ -482,7 +539,7 @@
             font-variant-numeric: tabular-nums;
         }
 
-        .change-up { color: #a4d007; font-size: 13px; }
+        .change-up { color: var(--money); font-size: 13px; }
         .change-down { color: #ff6b6b; font-size: 13px; }
 
         .stat-row {
@@ -515,15 +572,16 @@
             position: fixed;
             bottom: 20px;
             right: 20px;
-            background-color: var(--btn-green);
+            background-color: var(--btn-primary);
             color: white;
             padding: 12px 20px;
             border-radius: 3px;
             font-weight: bold;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6), 0 0 16px rgba(168, 85, 247, 0.4);
             display: none;
             z-index: 2000;
             max-width: 320px;
+            animation: toastIn 0.28s ease both;
         }
 
         /* WEATHER */
@@ -539,7 +597,7 @@
         }
 
         .weather-city {
-            color: var(--accent-blue);
+            color: var(--accent);
             font-weight: bold;
             text-transform: uppercase;
             font-size: 11px;
@@ -554,6 +612,39 @@
             text-align: center;
             padding: 40px;
             color: var(--text-dim);
+        }
+
+        /* ===== Анимации элементов ===== */
+
+        /* Перелистывание вкладок «Маркет» / «Мой профиль».
+           Класс снимается и ставится заново из JS, иначе анимация
+           не проигрывается повторно. */
+        .anim-in {
+            animation: tabIn 0.34s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+        }
+
+        .modal-overlay.open { animation: overlayIn 0.2s ease both; }
+
+        .modal-overlay.open .modal {
+            animation: modalIn 0.3s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(168, 85, 247, 0.25);
+        }
+
+        .logo span { text-shadow: 0 0 12px rgba(168, 85, 247, 0.7); }
+
+        .nav-link:hover, .nav-link.active {
+            box-shadow: inset 0 -2px 0 var(--accent);
+        }
+
+        /* Холст конфетти: поверх всего, клики сквозь него проходят */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3000;
+            display: none;
         }
 
         /* FOOTER */
@@ -687,6 +778,9 @@
         </div>
     </div>
 
+    <!-- ХОЛСТ ДЛЯ КОНФЕТТИ -->
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
     <!-- TOAST NOTIFICATION -->
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -793,10 +887,10 @@
     const FALLBACK_IMG = "images/_fallback.svg";
 
     const RARITY_INFO = {
-        covert:     { label: "Тайное",             color: "var(--rarity-covert)" },
-        classified: { label: "Засекреченное",      color: "var(--rarity-classified)" },
-        restricted: { label: "Запрещённое",        color: "var(--rarity-restricted)" },
-        milspec:    { label: "Армейское качество", color: "var(--rarity-milspec)" }
+        covert:     { label: "Тайное",             color: "var(--rarity-covert)",     hex: "#eb4b4b" },
+        classified: { label: "Засекреченное",      color: "var(--rarity-classified)", hex: "#d32ce6" },
+        restricted: { label: "Запрещённое",        color: "var(--rarity-restricted)", hex: "#8847ff" },
+        milspec:    { label: "Армейское качество", color: "var(--rarity-milspec)",    hex: "#4b69ff" }
     };
 
     const STORAGE_KEY = "cs2market.state.v3";
@@ -970,7 +1064,7 @@
 
         const frag = document.createDocumentFragment();
 
-        skins.forEach(function (skin) {
+        skins.forEach(function (skin, index) {
             const meta = getMeta(skin);
             const rarity = RARITY_INFO[skin.rarity] || RARITY_INFO.milspec;
             const price = toMoney(skin.price);
@@ -978,6 +1072,8 @@
 
             const card = document.createElement("div");
             card.className = "skin-card";
+            // каскад появления: каждая следующая карточка стартует чуть позже
+            card.style.setProperty("--i", Math.min(index, 14));
             card.innerHTML =
                 '<div class="skin-rarity-bar" style="background-color:' + rarity.color + '"></div>' +
                 '<div class="skin-img-wrap" data-open="' + skin.id + '">' + imgTag(skin) + '</div>' +
@@ -1036,6 +1132,7 @@
 
             const card = document.createElement("div");
             card.className = "skin-card";
+            card.style.setProperty("--i", Math.min(index, 14));
             card.innerHTML =
                 '<div class="skin-rarity-bar" style="background-color:' + rarity.color + '"></div>' +
                 '<div class="skin-img-wrap" data-open="' + skin.id + '">' + imgTag(skin) + '</div>' +
@@ -1073,22 +1170,24 @@
     }
 
     /* ===================== ТОРГОВЫЕ ОПЕРАЦИИ =====================  */
+    /* Возвращает купленный предмет при успехе и null при отказе —
+       по этому результату решается, запускать ли конфетти. */
     function buySkin(id) {
         const skin = findSkin(id);
         if (!skin) {                                  // раньше здесь падал TypeError
             showToast("Предмет не найден на площадке.", true);
-            return;
+            return null;
         }
 
         const price = toMoney(skin.price);
         if (price === null) {
             showToast("У предмета некорректная цена, покупка отменена.", true);
-            return;
+            return null;
         }
 
         if (state.balance < price) {
             showToast("Не хватает " + formatMoney(price - state.balance) + " на балансе.", true);
-            return;
+            return null;
         }
 
         state.balance -= price;
@@ -1099,6 +1198,7 @@
         filterSkins();
         renderInventory();
         showToast("Куплено: " + skin.weapon + " | " + skin.name + " за " + formatMoney(price));
+        return skin;
     }
 
     function sellSkin(index) {
@@ -1304,11 +1404,17 @@
 
     /* ===================== НАВИГАЦИЯ =====================  */
     function switchTab(tab) {
-        document.getElementById("market-tab").style.display = tab === "market" ? "block" : "none";
-        document.getElementById("profile-tab").style.display = tab === "profile" ? "block" : "none";
+        const market = document.getElementById("market-tab");
+        const profile = document.getElementById("profile-tab");
+
+        market.style.display = tab === "market" ? "block" : "none";
+        profile.style.display = tab === "profile" ? "block" : "none";
+
         document.getElementById("nav-market").classList.toggle("active", tab === "market");
         document.getElementById("nav-profile").classList.toggle("active", tab === "profile");
+
         if (tab === "profile") renderInventory();
+        animateTab(tab === "profile" ? profile : market);
     }
 
     /* ===================== УВЕДОМЛЕНИЯ =====================  */
@@ -1316,10 +1422,135 @@
     function showToast(message, isError) {
         const toast = document.getElementById("toast");
         toast.textContent = message;
-        toast.style.backgroundColor = isError ? "var(--danger)" : "var(--btn-green)";
+        toast.style.backgroundColor = isError ? "var(--danger)" : "var(--btn-primary)";
         toast.style.display = "block";
+        restartAnimation(toast);
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { toast.style.display = "none"; }, 3200);
+    }
+
+    /* ===================== АНИМАЦИИ =====================
+       CSS-анимация не проигрывается второй раз, пока элемент
+       не «переродится». Снимаем анимацию, принудительно читаем
+       offsetWidth (это заставляет браузер пересчитать стили)
+       и возвращаем обратно.                                   */
+    function restartAnimation(el) {
+        if (!el) return;
+        el.style.animation = "none";
+        void el.offsetWidth;
+        el.style.animation = "";
+    }
+
+    function animateTab(el) {
+        if (!el) return;
+        el.classList.remove("anim-in");
+        void el.offsetWidth;
+        el.classList.add("anim-in");
+    }
+
+    /* ===================== КОНФЕТТИ =====================
+       Собственная реализация на canvas, без сторонних библиотек.
+       Частицы — вращающиеся прямоугольники с гравитацией.      */
+    const confettiBurst = (function () {
+        let canvas = null, ctx = null, raf = 0;
+        const parts = [];
+        const reduced = window.matchMedia &&
+                        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        function resize() {
+            if (!canvas) return;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.floor(window.innerWidth * dpr);
+            canvas.height = Math.floor(window.innerHeight * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);   // рисуем в CSS-пикселях
+        }
+
+        function ensure() {
+            if (canvas) return true;
+            canvas = document.getElementById("confetti-canvas");
+            if (!canvas || !canvas.getContext) return false;
+            ctx = canvas.getContext("2d");
+            resize();
+            window.addEventListener("resize", resize);
+            return true;
+        }
+
+        function tick() {
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+            for (let i = parts.length - 1; i >= 0; i--) {
+                const p = parts[i];
+                p.vy += 0.34;          // гравитация
+                p.vx *= 0.995;         // сопротивление воздуха
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rot += p.vrot;
+                p.life -= 1;
+
+                if (p.life <= 0 || p.y > window.innerHeight + 60) {
+                    parts.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 45));
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+            }
+
+            if (parts.length) {
+                raf = requestAnimationFrame(tick);
+            } else {
+                canvas.style.display = "none";
+                raf = 0;
+            }
+        }
+
+        return function (x, y, colors) {
+            if (reduced || !ensure()) return;   // уважаем системную настройку
+
+            canvas.style.display = "block";
+
+            for (let i = 0; i < 90; i++) {
+                const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.1;
+                const speed = 6 + Math.random() * 9;
+                parts.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed + (Math.random() - 0.5) * 2,
+                    vy: Math.sin(angle) * speed,
+                    w: 5 + Math.random() * 6,
+                    h: 8 + Math.random() * 8,
+                    rot: Math.random() * Math.PI,
+                    vrot: (Math.random() - 0.5) * 0.3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    life: 70 + Math.random() * 50
+                });
+            }
+
+            if (parts.length > 400) parts.splice(0, parts.length - 400);
+            if (!raf) raf = requestAnimationFrame(tick);
+        };
+    })();
+
+    /* Палитра конфетти: цвета темы плюс цвет редкости купленного предмета */
+    function confettiColors(skin) {
+        const css = getComputedStyle(document.documentElement);
+        const pick = function (name, fallback) {
+            const v = (css.getPropertyValue(name) || "").trim();
+            return v || fallback;
+        };
+        const rarity = RARITY_INFO[skin && skin.rarity];
+        return [
+            pick("--accent", "#a855f7"),
+            pick("--accent-2", "#ec4899"),
+            pick("--money", "#4ade80"),
+            "#ffffff",
+            (rarity && rarity.hex) || "#a855f7"
+        ];
     }
 
     /* ===================== ПОГОДА В ТАШКЕНТЕ =====================  */
@@ -1363,7 +1594,17 @@
        кнопка всегда знает свой стабильный ключ.                      */
     document.addEventListener("click", function (event) {
         const buy = event.target.closest("[data-buy]");
-        if (buy && !buy.disabled) { buySkin(buy.getAttribute("data-buy")); return; }
+        if (buy && !buy.disabled) {
+            // положение кнопки снимаем до покупки: после неё витрина перерисуется
+            const rect = buy.getBoundingClientRect();
+            const bought = buySkin(buy.getAttribute("data-buy"));
+            if (bought) {
+                confettiBurst(rect.left + rect.width / 2,
+                              rect.top + rect.height / 2,
+                              confettiColors(bought));
+            }
+            return;
+        }
 
         const sell = event.target.closest("[data-sell]");
         if (sell) { sellSkin(Number(sell.getAttribute("data-sell"))); return; }
