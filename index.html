@@ -676,12 +676,12 @@
                 <div class="payment-btn" data-method="СБП">СБП</div>
                 <div class="payment-btn" data-method="Крипта">Крипта</div>
             </div>
-            <p style="font-size: 13px; margin-bottom: 5px;">Сумма пополнения (₽):</p>
-            <input type="number" class="search-input" id="deposit-amount" value="1000"
-                   min="10" max="100000" step="1" style="width: 100%; margin-bottom: 6px;">
+            <p style="font-size: 13px; margin-bottom: 5px;">Сумма пополнения ($):</p>
+            <input type="number" class="search-input" id="deposit-amount" value="100"
+                   min="1" max="10000" step="1" style="width: 100%; margin-bottom: 6px;">
             <div class="field-error" id="deposit-error"></div>
             <p style="font-size: 11px; color: var(--text-dim); margin-bottom: 12px;">
-                От 10 ₽ до 100 000 ₽. Это демо — деньги не списываются.
+                От $1 до $10 000. Это демо — деньги не списываются.
             </p>
             <button class="btn-buy" style="width: 100%; padding: 10px;" onclick="processDeposit()">Пополнить</button>
         </div>
@@ -710,82 +710,82 @@
        недоступен. Картинки не копируются в репозиторий: ссылки ведут
        на серверы Valve, файлы остаются там.                          */
     const CATALOG = [
-        { id: "ak-47-asiimov", weapon: "AK-47", name: "Азимов", wear: "Прямо с завода", price: 8500, rarity: "covert",
+        { id: "ak-47-asiimov", weapon: "AK-47", name: "Азимов", wear: "Прямо с завода", price: 95, rarity: "covert",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlPPNSIeOaB2qf19F6ueZhW2e2wEt-t2jcytf6dymSO1JxA5oiRecLsRa5kIfkYr-241aLgotHz3-rkGoXuUp8oX57",
           alt: "images/ak-47-azimov.svg" },
-        { id: "ak-47-fire-serpent", weapon: "AK-47", name: "Огненный змей", wear: "После полевых", price: 62300, rarity: "covert",
+        { id: "ak-47-fire-serpent", weapon: "AK-47", name: "Огненный змей", wear: "После полевых", price: 700, rarity: "covert",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0PSneqF-JeKDC2mE_u995LZWTTuygxIYvzSCkpu3cnvFPQB2DpUkROFY4Rntw93lP7i241DbiI1BxSuviHlKunk_6-sHU71lpPMTRLyP4Q",
           alt: "images/ak-47-zmeinyy-ukus.svg" },
-        { id: "ak-47-vulcan", weapon: "AK-47", name: "Вулкан", wear: "Прямо с завода", price: 24000, rarity: "covert",
+        { id: "ak-47-vulcan", weapon: "AK-47", name: "Вулкан", wear: "Прямо с завода", price: 280, rarity: "covert",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlPPNSMuWRDGKC_uJ_t-l9AXCxxEh14zjTztivci2ePQZ2W8NzTecD4BKwloLiYeqxtAOIj9gUyyngznQeF7I6QE8",
           alt: "images/ak-47-zmeinyy-ukus.svg" },
-        { id: "ak-47-neon-revolution", weapon: "AK-47", name: "Неоновая революция", wear: "Немного поношенное", price: 2800, rarity: "covert",
+        { id: "ak-47-neon-revolution", weapon: "AK-47", name: "Неоновая революция", wear: "Немного поношенное", price: 32, rarity: "covert",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlPPNSIf6SHGSY2NF6ueZhW2e3w0524mjQzomreXqVbAAhWJF3RuZfuxC5x920Yurh7gONjY0RxHr4kGoXuT5bpI-V",
           alt: "images/ak-47-neonovaya-revolyuciya.svg" },
-        { id: "ak-47-redline", weapon: "AK-47", name: "Красная линия", wear: "После полевых", price: 1450, rarity: "classified",
+        { id: "ak-47-redline", weapon: "AK-47", name: "Красная линия", wear: "После полевых", price: 17, rarity: "classified",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlPPNSI_-RHGavzedxuPUnFniykEtzsWWBzoyuIiifaAchDZUjTOZe4RC_w4buM-6z7wzbgokUyzK-0H08hRGDMA",
           alt: "images/ak-47-krasnaya-liniya.svg" },
-        { id: "awp-dragon-lore", weapon: "AWP", name: "Истории о драконе", wear: "После полевых", price: 980000, rarity: "covert",
+        { id: "awp-dragon-lore", weapon: "AWP", name: "Истории о драконе", wear: "После полевых", price: 11000, rarity: "covert",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwiYbf_jdk4veqYaF7IfysCnWRxuF4j-B-Xxa_nBovp3Pdwtj9cC_GaAd0DZdwQu9fuhS4kNy0NePntVTbjYpCyyT_3CgY5i9j_a9cBkcCWUKV",
           alt: "images/awp-plamennyy-strazh.svg" },
-        { id: "awp-asiimov", weapon: "AWP", name: "Азимов", wear: "После полевых", price: 5600, rarity: "covert",
+        { id: "awp-asiimov", weapon: "AWP", name: "Азимов", wear: "После полевых", price: 65, rarity: "covert",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwiYbf_jdk7uW-V6V-Kf2cGFidxOp_pewnF3nhxEt0sGnSzN76dH3GOg9xC8FyEORftRe-x9PuYurq71bW3d8UnjK-0H0YSTpMGQ",
           alt: "images/awp-azimov.svg" },
-        { id: "awp-hyper-beast", weapon: "AWP", name: "Гиперзверь", wear: "Немного поношенное", price: 4100, rarity: "covert",
+        { id: "awp-hyper-beast", weapon: "AWP", name: "Гиперзверь", wear: "Немного поношенное", price: 47, rarity: "covert",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwiYbf_jdk7uW-V6x0MPWBMWWVwP1ij-1gSCGn20pxtm_WzNuoeHKeaFAnCZUiTe5bt0HqxofmZOrm5Q2IjoMQzS_5iShXrnE8NzWs__c",
           alt: "images/awp-plamennyy-strazh.svg" },
-        { id: "awp-atheris", weapon: "AWP", name: "Атерис", wear: "Немного поношенное", price: 890, rarity: "restricted",
+        { id: "awp-atheris", weapon: "AWP", name: "Атерис", wear: "Немного поношенное", price: 10, rarity: "restricted",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwiYbf_jdk7uW-V7JkMPWBMWuZxuZi_rZsS3zgzU8isW3dnIr6eHKfPVAhDpojEe9YsUW4xta1Nuzm5FDci4NbjXKpmWVQppo",
           alt: "images/awp-ateris.svg" },
-        { id: "m4a4-howl", weapon: "M4A4", name: "Вой", wear: "Немного поношенное", price: 95000, rarity: "covert",
+        { id: "m4a4-howl", weapon: "M4A4", name: "Вой", wear: "Немного поношенное", price: 1100, rarity: "covert",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwiFO0P_6afVSKP-EAm6extF6ueZhW2exwkl2tmTXwt39eCiUPQR2DMN4TOVetUK8xoLgM-K341eM2otDnC6okGoXufBz_TAB",
           alt: "images/m4a4-rev-buri.svg" },
-        { id: "m4a4-asiimov", weapon: "M4A4", name: "Азимов", wear: "После полевых", price: 3200, rarity: "covert",
+        { id: "m4a4-asiimov", weapon: "M4A4", name: "Азимов", wear: "После полевых", price: 37, rarity: "covert",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwiFO0P_6V6V-Kf2cGFidxOp_pewnTii3w0x_tmTRnt2qdHyWaFAjA5UlQOYI5BO5k9bhZunm41OI34NDnjK-0H3pAWw_Rw",
           alt: "images/m4a4-pustynnyy-udar.svg" },
-        { id: "m4a1-s-printstream", weapon: "M4A1-S", name: "Принтстрим", wear: "Прямо с завода", price: 21900, rarity: "covert",
+        { id: "m4a1-s-printstream", weapon: "M4A1-S", name: "Принтстрим", wear: "Прямо с завода", price: 250, rarity: "covert",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFS4_ega6F_H_OGMWrEwL9lj_F7Rienhgk1tjyIpYPwJiPTcAAoCpsiEO5ZsUbpm9C2Zuni4VHW3o5EzSX62HxP7Sg96-hWVqYi_6TJz1aW0nxrkGs",
           alt: "images/m4a1-s-belaya-liniya.svg" },
-        { id: "m4a1-s-chanticos-fire", weapon: "M4A1-S", name: "Огонь Чантико", wear: "После полевых", price: 1900, rarity: "covert",
+        { id: "m4a1-s-chanticos-fire", weapon: "M4A1-S", name: "Огонь Чантико", wear: "После полевых", price: 22, rarity: "covert",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFS4_ega6F_H_OGMWrEwL9lj_JmWiWnlBYioQKJk4jxNWXFZ1IgC5MiQuZeuhK4wIXnMuPhslCM2oMTxH75hnxK6Htjse4BVqd25OSJ2DU2Q_CD",
           alt: "images/m4a1-s-ogon-chantiko.svg" },
-        { id: "usp-s-kill-confirmed", weapon: "USP-S", name: "Убийство подтверждено", wear: "После полевых", price: 4250, rarity: "covert",
+        { id: "usp-s-kill-confirmed", weapon: "USP-S", name: "Убийство подтверждено", wear: "После полевых", price: 48, rarity: "covert",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLkjYbf7itX6vytbbZSI-WsG3SA_uV_vO1WTCa9kxQ1vjiBpYPwJiPTcFB2Xpp5TO5cskG9lYCxZu_jsVCL3o4Xnij23ClO5ik9tegFA_It8qHJz1aWe-uc160",
           alt: "images/usp-s-chernyy-vihr.svg" },
-        { id: "usp-s-neo-noir", weapon: "USP-S", name: "Неонуар", wear: "Прямо с завода", price: 2400, rarity: "covert",
+        { id: "usp-s-neo-noir", weapon: "USP-S", name: "Неонуар", wear: "Прямо с завода", price: 28, rarity: "covert",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLkjYbf7itX6vytbbZSI-WsG3SA0tF4v-h7cCW6khUz_WXdmd-vI3uRPwEkApR4QuBcu0Xrk4biYr_mtQXdidlCz3r63Ska7Hx1o7FVWuokIcU",
           alt: "images/usp-s-neonuar.svg" },
-        { id: "desert-eagle-blaze", weapon: "Desert Eagle", name: "Пламя", wear: "Прямо с завода", price: 18500, rarity: "restricted",
+        { id: "desert-eagle-blaze", weapon: "Desert Eagle", name: "Пламя", wear: "Прямо с завода", price: 210, rarity: "restricted",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL1m5fn8Sdk7vORbqhsLfWAMWuZxuZi_uI_TX6wxxkjsGXXnImsJ37COlUoWcByEOMOtxa5kdXmNu3htVPZjN1bjXKpkHLRfQU",
           alt: "images/desert-eagle-zhar.svg" },
-        { id: "desert-eagle-hypnotic", weapon: "Desert Eagle", name: "Гипноз", wear: "Прямо с завода", price: 6700, rarity: "classified",
+        { id: "desert-eagle-hypnotic", weapon: "Desert Eagle", name: "Гипноз", wear: "Прямо с завода", price: 78, rarity: "classified",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL1m5fn8Sdk7vORfqF_NPmUAVicyOl-pK9qSyyywxgjtmnVytyocnLGPA4iWcYmRLYIu0S-xtbuMLjg51DXjoJC02yg2VjGnh4J",
           alt: "images/desert-eagle-kodovoe-imya.svg" },
-        { id: "glock-18-fade", weapon: "Glock-18", name: "Градиент", wear: "Прямо с завода", price: 14800, rarity: "restricted",
+        { id: "glock-18-fade", weapon: "Glock-18", name: "Градиент", wear: "Прямо с завода", price: 170, rarity: "restricted",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL2kpnj9h1a7s2oaaBoH_yaCW-Ej-8u5bZvHnq1w0Vz62TUzNj4eCiVblMmXMAkROJeskLpkdXjMrzksVTAy9US8PY25So",
           alt: "images/glock-18-vycvetanie.svg" },
-        { id: "glock-18-water-elemental", weapon: "Glock-18", name: "Водная стихия", wear: "Прямо с завода", price: 760, rarity: "classified",
+        { id: "glock-18-water-elemental", weapon: "Glock-18", name: "Водная стихия", wear: "Прямо с завода", price: 9, rarity: "classified",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL2kpnj9h1Y-s2pZKtuK72fB3aFxP11te99cCW6khUz_TjVyompc3-QOFR2DJQkFOMJtBbqk9LlY-7n5QLZjtkTxCWqhixPv311o7FVIf8eASQ",
           alt: "images/glock-18-vodnaya-stihiya.svg" },
-        { id: "ssg-08-blood-in-the-water", weapon: "SSG 08", name: "Кровь в воде", wear: "Прямо с завода", price: 2650, rarity: "covert",
+        { id: "ssg-08-blood-in-the-water", weapon: "SSG 08", name: "Кровь в воде", wear: "Прямо с завода", price: 30, rarity: "covert",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLijZGwpR1Y-s29YKV_K8-fB2CY1aAmsbFtFnDilkUl5j7UzoqsInmVaFd0XMMlELYDshbuxNPvP-yxtlCMlcsbmlWiixNl",
           alt: "images/ssg-08-krov-v-vode.svg" },
-        { id: "mac-10-neon-rider", weapon: "MAC-10", name: "Неоновый гонщик", wear: "Немного поношенное", price: 1180, rarity: "covert",
+        { id: "mac-10-neon-rider", weapon: "MAC-10", name: "Неоновый гонщик", wear: "Немного поношенное", price: 13, rarity: "covert",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8n5WxrR1Y-s2jaac8cM-dC2ie0-dytfNWQyC0nQlp5DzTntmgdC7COABxX5NxQrUOtUS5w4LgMu6zsVCK2IJCmyisjitM6DErvbicsEA0SQ",
           alt: "images/mac-10-neonovyy-vsadnik.svg" },
-        { id: "p250-asiimov", weapon: "P250", name: "Азимов", wear: "После полевых", price: 310, rarity: "classified",
+        { id: "p250-asiimov", weapon: "P250", name: "Азимов", wear: "После полевых", price: 4, rarity: "classified",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwiFO0OL8PfRSIeOaB2qf19F6ueZhW2fixx53tWqEm4ugeXuebQN0CZJyRrMJuxm4loCyPr_i51TfjtgXzi79kGoXuUXmUJzm",
           alt: "images/p250-azimov.svg" },
-        { id: "aug-chameleon", weapon: "AUG", name: "Хамелеон", wear: "Прямо с завода", price: 3400, rarity: "covert",
+        { id: "aug-chameleon", weapon: "AUG", name: "Хамелеон", wear: "Прямо с завода", price: 38, rarity: "covert",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwi5Hf_jdk7uepV6dlIf2WAmKfz-9_ouRWQyC0nQlpt23VztercCjGbg90C8RyQOcMs0G5x93uZLm37wbe2owTz3j9iShI6TErvbi7ZmzWCw",
           alt: "images/aug-hronos.svg" },
-        { id: "mp9-hot-rod", weapon: "MP9", name: "Хот-род", wear: "Прямо с завода", price: 2200, rarity: "milspec",
+        { id: "mp9-hot-rod", weapon: "MP9", name: "Хот-род", wear: "Прямо с завода", price: 25, rarity: "milspec",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8js_f_Cxk_feqV6hkJ_iHQD7Cl7ou5rlsGyi2wBgh4WyDytmqcC6fbQAhC8chEeZZtRLrw4LlNLz8p1uJeM3XA-E",
           alt: "images/mp9-setka.svg" },
-        { id: "butterfly-knife-fade", weapon: "Butterfly Knife", name: "Градиент", wear: "Прямо с завода", price: 142000, rarity: "covert",
+        { id: "butterfly-knife-fade", weapon: "Butterfly Knife", name: "Градиент", wear: "Прямо с завода", price: 1600, rarity: "covert",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1Z-ua6bbZrLOmsD2avx-9ytd5lRi67gVNwsDvSwtqqc3iXZg4kCZYjReYLtRbum9XgYuvm5wbWjtgUzCn3iSsf8G81tFEeH9rw",
           alt: "images/nozh-babochka-pereliv.svg" },
-        { id: "karambit-marble-fade", weapon: "Karambit", name: "Мраморный градиент", wear: "Прямо с завода", price: 168000, rarity: "covert",
+        { id: "karambit-marble-fade", weapon: "Karambit", name: "Мраморный градиент", wear: "Прямо с завода", price: 1900, rarity: "covert",
           img: "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1Q7uCvZaZkNM-SA1idwPx0vORWSSi3kCIrujqNjsGveH2RaVRxX5ohEe4Juhawm4fiM-ji4APf2YMXmSz_hyoduytv4uhWT-N7rfLHGBJ4",
           alt: "images/nozh-babochka-pereliv.svg" }
     ];
@@ -799,16 +799,18 @@
         milspec:    { label: "Армейское качество", color: "var(--rarity-milspec)" }
     };
 
-    const STORAGE_KEY = "cs2market.state.v2";
-    const START_BALANCE = 15000;
-    const DEPOSIT_MIN = 10;
-    const DEPOSIT_MAX = 100000;
+    const STORAGE_KEY = "cs2market.state.v3";
+    const START_BALANCE = 500;
+    const DEPOSIT_MIN = 1;
+    const DEPOSIT_MAX = 10000;
     const SELL_RATE = 0.9;   // площадка удерживает 10% комиссии при продаже
 
     /* ===================== ДЕНЬГИ =====================
-       Все суммы — целые рубли. Единый форматтер гарантирует
-       одинаковые разделители в балансе, ценах и инвентаре.       */
-    const rubFormatter = new Intl.NumberFormat("ru-RU", {
+       Все суммы — целые доллары США. Единый форматтер гарантирует
+       одинаковый вид валюты в балансе, ценах и инвентаре.        */
+    const moneyFormatter = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
         maximumFractionDigits: 0
     });
 
@@ -818,9 +820,9 @@
         return Math.max(0, Math.round(n));
     }
 
-    function formatRub(value) {
+    function formatMoney(value) {
         const n = toMoney(value);
-        return n === null ? "— ₽" : rubFormatter.format(n) + " ₽";
+        return n === null ? "—" : moneyFormatter.format(n);
     }
 
     /* ===================== ДЕТЕРМИНИРОВАННЫЙ ГЕНЕРАТОР =====================
@@ -988,8 +990,8 @@
                         '<span class="skin-listings">' + meta.listings + ' лот.</span>' +
                     '</div>' +
                     '<div class="skin-bottom">' +
-                        '<span class="skin-price">' + formatRub(price) +
-                            '<small>медиана ' + formatRub(meta.median) + '</small></span>' +
+                        '<span class="skin-price">' + formatMoney(price) +
+                            '<small>медиана ' + formatMoney(meta.median) + '</small></span>' +
                         '<button class="btn-buy" data-buy="' + skin.id + '"' +
                             (affordable ? "" : " disabled") + '>' +
                             (affordable ? "Купить" : "Не хватает") + '</button>' +
@@ -1030,7 +1032,7 @@
             const sellFor = Math.round(now * SELL_RATE);
             const diff = now - paid;
             const diffCls = diff >= 0 ? "change-up" : "change-down";
-            const diffTxt = (diff >= 0 ? "+" : "−") + formatRub(Math.abs(diff));
+            const diffTxt = (diff >= 0 ? "+" : "−") + formatMoney(Math.abs(diff));
 
             const card = document.createElement("div");
             card.className = "skin-card";
@@ -1045,10 +1047,10 @@
                         '<span class="skin-listings ' + diffCls + '">' + diffTxt + '</span>' +
                     '</div>' +
                     '<div style="font-size:12px;color:var(--text-dim);margin-bottom:10px;">' +
-                        'Куплен за ' + formatRub(paid) + '</div>' +
+                        'Куплен за ' + formatMoney(paid) + '</div>' +
                     '<div class="skin-bottom">' +
                         '<button class="btn-buy" data-sell="' + index + '">Продать ' +
-                            formatRub(sellFor) + '</button>' +
+                            formatMoney(sellFor) + '</button>' +
                         '<button class="btn-secondary" data-withdraw="' + index + '">Вывести</button>' +
                     '</div>' +
                 '</div>';
@@ -1060,14 +1062,14 @@
         const delta = nowTotal - paidTotal;
         valueEl.innerHTML =
             "Предметов: <b>" + state.inventory.length + "</b> · " +
-            "Вложено: <b>" + formatRub(paidTotal) + "</b> · " +
-            "Сейчас стоит: <b>" + formatRub(nowTotal) + "</b> " +
+            "Вложено: <b>" + formatMoney(paidTotal) + "</b> · " +
+            "Сейчас стоит: <b>" + formatMoney(nowTotal) + "</b> " +
             '<span class="' + (delta >= 0 ? "change-up" : "change-down") + '">(' +
-            (delta >= 0 ? "+" : "−") + formatRub(Math.abs(delta)) + ")</span>";
+            (delta >= 0 ? "+" : "−") + formatMoney(Math.abs(delta)) + ")</span>";
     }
 
     function updateBalanceUI() {
-        document.getElementById("user-balance").textContent = formatRub(state.balance);
+        document.getElementById("user-balance").textContent = formatMoney(state.balance);
     }
 
     /* ===================== ТОРГОВЫЕ ОПЕРАЦИИ =====================  */
@@ -1085,7 +1087,7 @@
         }
 
         if (state.balance < price) {
-            showToast("Не хватает " + formatRub(price - state.balance) + " на балансе.", true);
+            showToast("Не хватает " + formatMoney(price - state.balance) + " на балансе.", true);
             return;
         }
 
@@ -1096,7 +1098,7 @@
         updateBalanceUI();
         filterSkins();
         renderInventory();
-        showToast("Куплено: " + skin.weapon + " | " + skin.name + " за " + formatRub(price));
+        showToast("Куплено: " + skin.weapon + " | " + skin.name + " за " + formatMoney(price));
     }
 
     function sellSkin(index) {
@@ -1116,7 +1118,7 @@
         updateBalanceUI();
         filterSkins();
         renderInventory();
-        showToast("Продано за " + formatRub(payout) + " (комиссия 10%)");
+        showToast("Продано за " + formatMoney(payout) + " (комиссия 10%)");
     }
 
     function withdrawSkin(index) {
@@ -1205,7 +1207,7 @@
                 '<div class="detail-side">' +
                     '<span class="rarity-pill" style="background:' + rarity.color + '">' +
                         rarity.label + "</span>" +
-                    '<div class="detail-price">' + formatRub(price) + "</div>" +
+                    '<div class="detail-price">' + formatMoney(price) + "</div>" +
                     '<div class="' + changeCls + '" style="margin-bottom:12px;">' + changeTxt +
                         " за сутки</div>" +
                     '<div class="stat-row"><span>Износ</span><span>' +
@@ -1214,11 +1216,11 @@
                     '<div class="stat-row"><span>Лотов в продаже</span><span>' +
                         meta.listings + "</span></div>" +
                     '<div class="stat-row"><span>Медиана за 30 дней</span><span>' +
-                        formatRub(meta.median) + "</span></div>" +
+                        formatMoney(meta.median) + "</span></div>" +
                     '<button class="btn-buy" style="width:100%;margin-top:16px;padding:10px;" ' +
                         'data-buy="' + skin.id + '"' + (affordable ? "" : " disabled") + ">" +
-                        (affordable ? "Купить за " + formatRub(price)
-                                    : "Не хватает " + formatRub(price - state.balance)) +
+                        (affordable ? "Купить за " + formatMoney(price)
+                                    : "Не хватает " + formatMoney(price - state.balance)) +
                     "</button>" +
                 "</div>" +
             "</div>" +
@@ -1256,11 +1258,11 @@
 
         const amount = Math.floor(parsed);
         if (amount < DEPOSIT_MIN) {
-            errEl.textContent = "Минимальная сумма — " + formatRub(DEPOSIT_MIN) + ".";
+            errEl.textContent = "Минимальная сумма — " + formatMoney(DEPOSIT_MIN) + ".";
             return;
         }
         if (amount > DEPOSIT_MAX) {
-            errEl.textContent = "Максимальная сумма — " + formatRub(DEPOSIT_MAX) + ".";
+            errEl.textContent = "Максимальная сумма — " + formatMoney(DEPOSIT_MAX) + ".";
             return;
         }
 
@@ -1270,7 +1272,7 @@
         updateBalanceUI();
         filterSkins();
         closeDepositModal();
-        showToast("Баланс пополнен на " + formatRub(amount) + " (демо)");
+        showToast("Баланс пополнен на " + formatMoney(amount) + " (демо)");
     }
 
     /* ===================== ПРОФИЛЬ =====================  */
