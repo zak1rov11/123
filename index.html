@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CS2 Market — Торговая площадка скинов (демо)</title>
+    <meta name="theme-color" content="#0d0b14">
     <meta name="description" content="Учебная копия торговой площадки Steam. Демонстрационный проект, реальные платежи не принимаются.">
     <style>
         :root {
@@ -22,6 +23,13 @@
             --border-color: #2a2140;
             --danger: #b91c4a;
 
+            /* Кривые плавности.
+               ease-out — резкий старт и очень мягкая остановка,
+               движение «успокаивается», а не обрывается.
+               spring  — лёгкий перелёт за цель и возврат. */
+            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+
             /* Rarity Colors — канонические цвета редкости CS2 */
             --rarity-covert: #eb4b4b;
             --rarity-classified: #d32ce6;
@@ -30,29 +38,60 @@
         }
 
         /* ===== Анимации ===== */
-        @keyframes tabIn {
-            from { opacity: 0; transform: translateY(14px); }
-            to   { opacity: 1; transform: none; }
+
+        /* Карточка не просто выезжает: она «проявляется» —
+           размытие уходит одновременно с подъёмом и доворотом по оси X,
+           из-за чего появление читается объёмным, а не плоским сдвигом. */
+        @keyframes cardIn {
+            0% {
+                opacity: 0;
+                transform: perspective(900px) translateY(26px) scale(0.94) rotateX(7deg);
+                filter: blur(7px);
+            }
+            60% { filter: blur(0); }
+            100% {
+                opacity: 1;
+                transform: perspective(900px) translateY(0) scale(1) rotateX(0);
+                filter: blur(0);
+            }
         }
 
-        @keyframes cardIn {
-            from { opacity: 0; transform: translateY(18px) scale(0.97); }
-            to   { opacity: 1; transform: none; }
+        @keyframes tabInLeft {
+            from { opacity: 0; transform: translate3d(34px, 8px, 0); filter: blur(5px); }
+            to   { opacity: 1; transform: none; filter: blur(0); }
+        }
+
+        @keyframes tabInRight {
+            from { opacity: 0; transform: translate3d(-34px, 8px, 0); filter: blur(5px); }
+            to   { opacity: 1; transform: none; filter: blur(0); }
         }
 
         @keyframes modalIn {
-            from { opacity: 0; transform: translateY(12px) scale(0.96); }
+            from { opacity: 0; transform: translateY(18px) scale(0.93); }
             to   { opacity: 1; transform: none; }
         }
 
         @keyframes overlayIn {
-            from { opacity: 0; }
-            to   { opacity: 1; }
+            from { opacity: 0; backdrop-filter: blur(0px); }
+            to   { opacity: 1; backdrop-filter: blur(6px); }
         }
 
         @keyframes toastIn {
-            from { opacity: 0; transform: translateY(16px); }
+            from { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.92); }
             to   { opacity: 1; transform: none; }
+        }
+
+        /* Блик, пробегающий по цветной полоске редкости при наведении */
+        @keyframes sweep {
+            from { transform: translateX(-120%); }
+            to   { transform: translateX(220%); }
+        }
+
+        /* Короткий импульс на балансе, когда сумма изменилась */
+        @keyframes balancePulse {
+            0%   { transform: scale(1); }
+            35%  { transform: scale(1.14); text-shadow: 0 0 14px currentColor; }
+            100% { transform: scale(1); }
         }
 
         /* Если человек просил систему убрать анимации — уважаем настройку */
@@ -69,6 +108,11 @@
             margin: 0;
             padding: 0;
             font-family: "Motiva Sans", Arial, Helvetica, sans-serif;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;   /* не растягивать шрифт на телефоне */
+            overflow-x: hidden;               /* страховка от горизонтальной прокрутки */
         }
 
         body {
@@ -179,6 +223,37 @@
             border: 1px solid var(--accent);
         }
 
+        /* ФОНОВЫЕ ФИГУРЫ ПО КРАЯМ */
+        .bg-player {
+            position: fixed;
+            bottom: 0;
+            height: min(80vh, 820px);
+            width: auto;
+            opacity: 0.15;
+            pointer-events: none;      /* клики проходят сквозь */
+            user-select: none;
+            z-index: 0;                /* под контентом, над фоном страницы */
+            filter: saturate(0.85) contrast(1.05);
+            animation: bgFloat 11s ease-in-out infinite;
+        }
+
+        .bg-player.left { left: -12px; }
+
+        .bg-player.right {
+            right: -12px;
+            animation-delay: -5.5s;    /* фигуры дышат не в такт */
+        }
+
+        @keyframes bgFloat {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-18px); }
+        }
+
+        /* на узких экранах фигуры только мешали бы карточкам */
+        @media (max-width: 1400px) {
+            .bg-player { display: none; }
+        }
+
         /* MAIN CONTAINER */
         .container {
             max-width: 1200px;
@@ -186,6 +261,8 @@
             padding: 0 20px;
             flex-grow: 1;
             width: 100%;
+            position: relative;
+            z-index: 1;                /* контент всегда поверх фигур */
         }
 
         /* FILTERS BAR */
@@ -235,23 +312,55 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            transition: transform 0.38s var(--ease-out),
+                        box-shadow 0.38s var(--ease-out),
+                        border-color 0.38s var(--ease-out);
             position: relative;
-            /* появление карточки; --i задаётся из JS для эффекта каскада */
-            animation: cardIn 0.34s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-            animation-delay: calc(var(--i, 0) * 28ms);
+            will-change: transform;
+            /* появление карточки; --i приходит из JS и задаёт диагональную волну */
+            animation: cardIn 0.62s var(--ease-out) both;
+            animation-delay: calc(var(--i, 0) * 45ms);
         }
 
         .skin-card:hover {
-            transform: translateY(-5px);
+            transform: translateY(-7px);
             border-color: var(--accent);
             box-shadow:
                 0 0 0 1px var(--accent),
-                0 0 22px rgba(168, 85, 247, 0.45),
-                0 10px 28px rgba(0, 0, 0, 0.6);
+                0 0 26px rgba(168, 85, 247, 0.5),
+                0 14px 34px rgba(0, 0, 0, 0.65);
         }
 
-        .skin-rarity-bar { height: 4px; width: 100%; }
+        .skin-rarity-bar {
+            height: 4px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* блик по полоске редкости */
+        .skin-rarity-bar::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            width: 45%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+            transform: translateX(-120%);
+        }
+
+        .skin-card:hover .skin-rarity-bar::after {
+            animation: sweep 0.85s var(--ease-out);
+        }
+
+        /* изображение приподнимается чуть сильнее карточки — лёгкий параллакс */
+        .skin-img-wrap img {
+            transition: transform 0.45s var(--ease-out), filter 0.45s var(--ease-out);
+        }
+
+        .skin-card:hover .skin-img-wrap img {
+            transform: translateY(-5px) scale(1.07);
+            filter: drop-shadow(0px 12px 10px rgba(0, 0, 0, 0.6));
+        }
 
         .skin-img-wrap {
             height: 140px;
@@ -345,9 +454,14 @@
             border-radius: 3px;
             font-weight: bold;
             cursor: pointer;
-            transition: 0.2s;
+            transition: background 0.3s var(--ease-out),
+                        box-shadow 0.3s var(--ease-out),
+                        transform 0.14s var(--ease-out);
             font-size: 13px;
         }
+
+        /* отклик на нажатие: кнопка слегка проседает */
+        .btn-buy:active:not(:disabled) { transform: scale(0.95); }
 
         .btn-buy:hover:not(:disabled) {
             background: linear-gradient(135deg, var(--btn-primary-hover) 0%, #f472b6 100%);
@@ -617,18 +731,20 @@
         /* ===== Анимации элементов ===== */
 
         /* Перелистывание вкладок «Маркет» / «Мой профиль».
-           Класс снимается и ставится заново из JS, иначе анимация
-           не проигрывается повторно. */
-        .anim-in {
-            animation: tabIn 0.34s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-        }
+           Направление зависит от того, куда листаем, поэтому классы
+           разные. Класс снимается и ставится заново из JS, иначе
+           анимация не проигрывается повторно. */
+        .anim-in-left  { animation: tabInLeft  0.5s var(--ease-out) both; }
+        .anim-in-right { animation: tabInRight 0.5s var(--ease-out) both; }
 
-        .modal-overlay.open { animation: overlayIn 0.2s ease both; }
+        .modal-overlay.open { animation: overlayIn 0.32s var(--ease-out) both; }
 
         .modal-overlay.open .modal {
-            animation: modalIn 0.3s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(168, 85, 247, 0.25);
+            animation: modalIn 0.46s var(--ease-spring) both;
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.75), 0 0 36px rgba(168, 85, 247, 0.3);
         }
+
+        .balance-amount.pulse { animation: balancePulse 0.5s var(--ease-out); }
 
         .logo span { text-shadow: 0 0 12px rgba(168, 85, 247, 0.7); }
 
@@ -656,16 +772,120 @@
             font-size: 12px;
             color: #626366;
             margin-top: auto;
+            position: relative;
+            z-index: 1;
         }
 
-        @media (max-width: 600px) {
-            header { padding: 12px 15px; }
-            .container { margin: 18px auto; }
-            .detail-img { flex-basis: 100%; }
+        /* ===================== ПЛАНШЕТЫ ===================== */
+        @media (max-width: 900px) {
+            header { padding: 12px 16px; gap: 10px; }
+            .container { margin: 18px auto; padding: 0 14px; }
+            .modal-wide { width: 100%; }
+            .skins-grid { gap: 14px; }
+        }
+
+        /* ===================== ТЕЛЕФОНЫ ===================== */
+        @media (max-width: 640px) {
+            /* Шапка перестраивается в три ряда: логотип и баланс,
+               затем вкладки на всю ширину, затем погода. */
+            header {
+                padding: 10px 12px;
+                gap: 8px;
+                justify-content: space-between;
+            }
+
+            .logo { font-size: 18px; order: 1; }
+
+            .user-panel { order: 2; gap: 8px; padding: 5px 10px; }
+            .balance-box { font-size: 13px; }
+            .balance-amount { font-size: 14px; }
+            .user-avatar { width: 26px; height: 26px; }
+
+            nav { order: 3; width: 100%; gap: 8px; }
+            .nav-link { flex: 1; text-align: center; padding: 10px 6px; }
+
+            .weather-widget {
+                order: 4;
+                width: 100%;
+                flex-direction: row;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                padding: 6px 10px;
+            }
+
+            .container { margin: 14px auto; padding: 0 10px; }
+
+            /* Фильтры: поиск на всю ширину, два списка в ряд */
+            .filters-bar { padding: 12px; gap: 10px; margin-bottom: 14px; }
+            .search-input, .select-filter { font-size: 16px; }  /* iOS не зумит поле от 16px */
+            .search-input { flex: 1 1 100%; min-width: 0; width: 100%; }
+            .select-filter { flex: 1 1 calc(50% - 5px); min-width: 0; }
+            .results-line { margin-bottom: 12px; font-size: 12px; }
+
+            /* Две колонки карточек — как на настоящих площадках */
+            .skins-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .skin-img-wrap { height: 96px; padding: 8px; }
+            .skin-info { padding: 10px; }
+            .skin-weapon { font-size: 10px; }
+            .skin-name { font-size: 13px; }
+            .skin-wear { font-size: 10px; }
+            .skin-listings { display: none; }       /* не влезает, и это не главное */
+            .skin-price { font-size: 15px; }
+            .skin-price small { font-size: 9px; }
+
+            /* Кнопка под ценой во всю ширину — попасть пальцем проще */
+            .skin-bottom { flex-direction: column; align-items: stretch; gap: 8px; }
+            .btn-buy, .btn-secondary { width: 100%; padding: 11px 12px; }
+
+            .profile-section { padding: 16px; }
+            .profile-header { gap: 14px; }
+            .profile-avatar-large { width: 60px; height: 60px; }
+            .profile-details h2 { font-size: 18px; }
+            .trade-url-box { flex-direction: column; width: 100%; }
+            .inventory-title { font-size: 16px; }
+            .inventory-value { font-size: 12px; }
+
+            /* Окна прижимаются к верху, чтобы длинное содержимое прокручивалось */
+            .modal-overlay { align-items: flex-start; padding: 12px; }
+            .modal { padding: 18px; }
+            .modal-title { font-size: 16px; }
+            .detail-top { gap: 14px; }
+            .detail-img { flex-basis: 100%; height: 128px; }
+            .detail-price { font-size: 22px; }
+            .stat-row { font-size: 12px; }
+            .spark { height: 70px; }
+            .payment-btn { padding: 12px 6px; }
+
+            .toast {
+                left: 12px;
+                right: 12px;
+                bottom: 12px;
+                max-width: none;
+                text-align: center;
+            }
+
+            footer { padding: 16px 12px; font-size: 11px; }
+        }
+
+        /* На узких экранах русские подписи в списках обрезаются,
+           поэтому каждому списку отдаём свою строку */
+        @media (max-width: 480px) {
+            .select-filter { flex: 1 1 100%; }
+        }
+
+        /* Совсем узкие экраны — одна колонка */
+        @media (max-width: 360px) {
+            .skins-grid { grid-template-columns: 1fr; }
+            .skin-img-wrap { height: 120px; }
         }
     </style>
 </head>
 <body>
+
+    <!-- ФОНОВЫЕ ФИГУРЫ -->
+    <img src="images/bg-player-left.webp" alt="" aria-hidden="true" class="bg-player left">
+    <img src="images/bg-player-right.webp" alt="" aria-hidden="true" class="bg-player right">
 
     <!-- HEADER -->
     <header>
@@ -1042,6 +1262,17 @@
                ' loading="lazy" onerror="fallbackImg(this)">';
     }
 
+    /* Число колонок CSS-сетки: браузер отдаёт готовые значения
+       grid-template-columns, их достаточно просто посчитать. */
+    function gridColumns(container) {
+        try {
+            const tpl = getComputedStyle(container).gridTemplateColumns;
+            const n = tpl ? tpl.split(" ").filter(Boolean).length : 0;
+            if (n > 0) return n;
+        } catch (e) { /* не критично — ниже запасное значение */ }
+        return 4;
+    }
+
     function escapeHtml(str) {
         return String(str).replace(/[&<>"']/g, function (c) {
             return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -1062,6 +1293,11 @@
             return;
         }
 
+        // Сколько колонок в сетке сейчас — зависит от ширины окна.
+        // Нужно, чтобы карточки появлялись диагональной волной,
+        // а не просто одна за другой слева направо.
+        const columns = gridColumns(container);
+
         const frag = document.createDocumentFragment();
 
         skins.forEach(function (skin, index) {
@@ -1072,8 +1308,9 @@
 
             const card = document.createElement("div");
             card.className = "skin-card";
-            // каскад появления: каждая следующая карточка стартует чуть позже
-            card.style.setProperty("--i", Math.min(index, 14));
+            // номер диагонали = строка + столбец: волна идёт из левого верхнего угла
+            const wave = Math.floor(index / columns) + (index % columns);
+            card.style.setProperty("--i", Math.min(wave, 11));
             card.innerHTML =
                 '<div class="skin-rarity-bar" style="background-color:' + rarity.color + '"></div>' +
                 '<div class="skin-img-wrap" data-open="' + skin.id + '">' + imgTag(skin) + '</div>' +
@@ -1165,8 +1402,51 @@
             (delta >= 0 ? "+" : "−") + formatMoney(Math.abs(delta)) + ")</span>";
     }
 
-    function updateBalanceUI() {
-        document.getElementById("user-balance").textContent = formatMoney(state.balance);
+    /* Баланс не перескакивает к новому числу, а доезжает до него
+       за полсекунды. Первый показ и режим «уменьшить движение» —
+       без анимации.                                              */
+    let shownBalance = null;
+    let balanceRaf = 0;
+
+    function updateBalanceUI(instant) {
+        const el = document.getElementById("user-balance");
+        const target = toMoney(state.balance) || 0;
+
+        if (instant || shownBalance === null || prefersReducedMotion()) {
+            cancelAnimationFrame(balanceRaf);
+            shownBalance = target;
+            el.textContent = formatMoney(target);
+            return;
+        }
+
+        if (target === shownBalance) {
+            el.textContent = formatMoney(target);
+            return;
+        }
+
+        const from = shownBalance;
+        const delta = target - from;
+        const duration = 520;
+        const started = performance.now();
+
+        cancelAnimationFrame(balanceRaf);
+        el.classList.remove("pulse");
+        void el.offsetWidth;
+        el.classList.add("pulse");
+
+        function step(now) {
+            const t = Math.min(1, (now - started) / duration);
+            const eased = 1 - Math.pow(1 - t, 3);        // easeOutCubic
+            el.textContent = formatMoney(Math.round(from + delta * eased));
+            if (t < 1) {
+                balanceRaf = requestAnimationFrame(step);
+            } else {
+                shownBalance = target;
+                el.textContent = formatMoney(target);
+            }
+        }
+
+        balanceRaf = requestAnimationFrame(step);
     }
 
     /* ===================== ТОРГОВЫЕ ОПЕРАЦИИ =====================  */
@@ -1403,6 +1683,8 @@
     }
 
     /* ===================== НАВИГАЦИЯ =====================  */
+    let currentTab = "market";
+
     function switchTab(tab) {
         const market = document.getElementById("market-tab");
         const profile = document.getElementById("profile-tab");
@@ -1414,7 +1696,10 @@
         document.getElementById("nav-profile").classList.toggle("active", tab === "profile");
 
         if (tab === "profile") renderInventory();
-        animateTab(tab === "profile" ? profile : market);
+
+        const direction = (currentTab === "market" && tab === "profile") ? "left" : "right";
+        currentTab = tab;
+        animateTab(tab === "profile" ? profile : market, direction);
     }
 
     /* ===================== УВЕДОМЛЕНИЯ =====================  */
@@ -1441,11 +1726,19 @@
         el.style.animation = "";
     }
 
-    function animateTab(el) {
+    /* Одна проверка настройки «уменьшить движение» на весь файл */
+    const prefersReducedMotion = (function () {
+        const mq = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+        return function () { return !!(mq && mq.matches); };
+    })();
+
+    /* Вкладка приезжает с той стороны, в которую листаем */
+    function animateTab(el, direction) {
         if (!el) return;
-        el.classList.remove("anim-in");
+        const cls = direction === "left" ? "anim-in-left" : "anim-in-right";
+        el.classList.remove("anim-in-left", "anim-in-right");
         void el.offsetWidth;
-        el.classList.add("anim-in");
+        el.classList.add(cls);
     }
 
     /* ===================== КОНФЕТТИ =====================
@@ -1454,8 +1747,6 @@
     const confettiBurst = (function () {
         let canvas = null, ctx = null, raf = 0;
         const parts = [];
-        const reduced = window.matchMedia &&
-                        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         function resize() {
             if (!canvas) return;
@@ -1480,9 +1771,14 @@
 
             for (let i = parts.length - 1; i >= 0; i--) {
                 const p = parts[i];
-                p.vy += 0.34;          // гравитация
-                p.vx *= 0.995;         // сопротивление воздуха
-                p.x += p.vx;
+
+                p.t += 1;
+                p.vy += 0.26;          // гравитация помягче — бумажки парят дольше
+                p.vx *= 0.992;         // сопротивление воздуха
+                p.vy *= 0.996;
+                p.flip += p.vflip;     // переворот вокруг своей оси
+                // боковое покачивание: синусоида даёт эффект планирования
+                p.x += p.vx + Math.sin(p.t * 0.07 + p.phase) * p.sway;
                 p.y += p.vy;
                 p.rot += p.vrot;
                 p.life -= 1;
@@ -1493,11 +1789,20 @@
                 }
 
                 ctx.save();
-                ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 45));
+                ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 55));
                 ctx.translate(p.x, p.y);
                 ctx.rotate(p.rot);
                 ctx.fillStyle = p.color;
-                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+
+                // ширина сжимается по косинусу — бумажка поворачивается ребром
+                const w = Math.max(1, p.w * Math.abs(Math.cos(p.flip)));
+                if (p.shape === 1) {
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, w / 2, p.h / 2, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillRect(-w / 2, -p.h / 2, w, p.h);
+                }
                 ctx.restore();
             }
 
@@ -1510,28 +1815,35 @@
         }
 
         return function (x, y, colors) {
-            if (reduced || !ensure()) return;   // уважаем системную настройку
+            if (prefersReducedMotion() || !ensure()) return;
 
             canvas.style.display = "block";
 
-            for (let i = 0; i < 90; i++) {
-                const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.1;
-                const speed = 6 + Math.random() * 9;
+            for (let i = 0; i < 120; i++) {
+                const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+                const speed = 7 + Math.random() * 11;
+                const ribbon = Math.random() < 0.28;   // узкие длинные ленты
                 parts.push({
                     x: x,
                     y: y,
+                    t: 0,
                     vx: Math.cos(angle) * speed + (Math.random() - 0.5) * 2,
                     vy: Math.sin(angle) * speed,
-                    w: 5 + Math.random() * 6,
-                    h: 8 + Math.random() * 8,
+                    w: ribbon ? 3 + Math.random() * 3 : 6 + Math.random() * 6,
+                    h: ribbon ? 14 + Math.random() * 10 : 8 + Math.random() * 8,
                     rot: Math.random() * Math.PI,
-                    vrot: (Math.random() - 0.5) * 0.3,
+                    vrot: (Math.random() - 0.5) * 0.26,
+                    flip: Math.random() * Math.PI,
+                    vflip: 0.08 + Math.random() * 0.14,
+                    sway: 0.5 + Math.random() * 1.4,
+                    phase: Math.random() * Math.PI * 2,
+                    shape: Math.random() < 0.18 ? 1 : 0,
                     color: colors[Math.floor(Math.random() * colors.length)],
-                    life: 70 + Math.random() * 50
+                    life: 95 + Math.random() * 60
                 });
             }
 
-            if (parts.length > 400) parts.splice(0, parts.length - 400);
+            if (parts.length > 520) parts.splice(0, parts.length - 520);
             if (!raf) raf = requestAnimationFrame(tick);
         };
     })();
