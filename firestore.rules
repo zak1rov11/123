@@ -1,0 +1,28 @@
+rules_version = '2';
+
+// Правила безопасности Firestore для CS2 Market.
+//
+// Скопируйте всё содержимое этого файла в консоли Firebase:
+// Firestore Database -> вкладка Rules -> вставить -> Publish.
+//
+// Зачем они нужны: ключ apiKey на статическом сайте виден всем, кто
+// откроет исходный код страницы. Это нормально и так задумано — доступ
+// ограничивается не секретностью ключа, а этими правилами.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Документ пользователя: users/<uid>.
+    // Читать и писать его может только сам владелец, и только войдя
+    // в аккаунт. Чужой документ недоступен даже на чтение.
+    match /users/{userId} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == userId;
+    }
+
+    // Всё остальное в базе закрыто наглухо.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

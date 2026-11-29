@@ -223,6 +223,46 @@
             border: 1px solid var(--accent);
         }
 
+        /* ===== Аккаунт ===== */
+        .user-email {
+            font-size: 12px;
+            color: var(--text-dim);
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .btn-auth {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 6px 12px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.25s var(--ease-out);
+        }
+
+        .btn-auth:hover {
+            background: rgba(168, 85, 247, 0.16);
+            box-shadow: 0 0 12px rgba(168, 85, 247, 0.45);
+        }
+
+        .link-like {
+            color: var(--accent);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .auth-note {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-dim);
+            grid-column: 1 / -1;
+        }
+
         /* ФОНОВЫЕ ФИГУРЫ ПО КРАЯМ */
         .bg-player {
             position: fixed;
@@ -910,6 +950,8 @@
                 <span class="balance-amount" id="user-balance">—</span>
             </div>
             <button class="btn-deposit" onclick="openDepositModal()" title="Пополнить баланс">+</button>
+            <span class="user-email" id="user-email" hidden></span>
+            <button class="btn-auth" id="auth-btn" onclick="onAuthButton()" hidden>Войти</button>
             <img src="images/_fallback.svg" alt="Аватар" class="user-avatar" id="user-avatar">
         </div>
     </header>
@@ -976,6 +1018,32 @@
         </div>
     </div>
 
+    <!-- AUTH MODAL -->
+    <div class="modal-overlay" id="auth-modal" onclick="if(event.target===this) closeAuthModal()">
+        <div class="modal">
+            <button class="modal-close" onclick="closeAuthModal()" aria-label="Закрыть">&times;</button>
+            <h3 class="modal-title" id="auth-title">Вход в аккаунт</h3>
+            <p style="font-size: 13px; color: var(--text-dim); margin-bottom: 14px;" id="auth-hint">
+                Баланс и инвентарь привязаны к аккаунту — вы увидите их с любого компьютера.
+            </p>
+
+            <input type="email" class="search-input" id="auth-email" autocomplete="email"
+                   placeholder="Почта" style="width: 100%; margin-bottom: 10px;">
+            <input type="password" class="search-input" id="auth-password" autocomplete="current-password"
+                   placeholder="Пароль" style="width: 100%; margin-bottom: 6px;">
+
+            <div class="field-error" id="auth-error"></div>
+
+            <button class="btn-buy" style="width: 100%; padding: 11px;" id="auth-submit"
+                    onclick="submitAuth()">Войти</button>
+
+            <p style="font-size: 13px; margin-top: 14px; text-align: center;">
+                <span id="auth-switch-text">Нет аккаунта?</span>
+                <a class="link-like" id="auth-toggle" onclick="toggleAuthMode()">Зарегистрироваться</a>
+            </p>
+        </div>
+    </div>
+
     <!-- DEPOSIT MODAL -->
     <div class="modal-overlay" id="deposit-modal" onclick="if(event.target===this) closeDepositModal()">
         <div class="modal">
@@ -1009,6 +1077,88 @@
         <p>© 2026 CS2 Market — учебный демонстрационный проект. Не аффилировано с Valve Corporation и Steam.</p>
         <p style="margin-top: 5px;">Все товарные знаки принадлежат их владельцам. Изображения предметов — оригинальная векторная графика проекта.</p>
     </footer>
+
+    <!-- ===================== FIREBASE =====================
+         Вход в аккаунт и хранение баланса с инвентарём в облаке.
+         Пока настройки не заполнены, сайт работает как раньше:
+         данные лежат только в этом браузере.                      -->
+    <script type="module">
+    /* ШАГ 1. Вставьте сюда настройки своего проекта.
+       Где взять: консоль Firebase -> шестерёнка рядом с Project Overview ->
+       Project settings -> раздел Your apps -> значок </> (Web) ->
+       блок firebaseConfig. Скопируйте значения в кавычках. */
+    const FIREBASE_CONFIG = {
+        apiKey:            "AIzaSyAM7V4QmoJskC3D6bJElEYbYd_hKW8BuQw",
+        authDomain:        "cs2market-e542b.firebaseapp.com",
+        projectId:         "cs2market-e542b",
+        storageBucket:     "cs2market-e542b.firebasestorage.app",
+        messagingSenderId: "855842089520",
+        appId:             "1:855842089520:web:80d559d9adcab6d7145bf5"
+    };
+
+    // Пока в полях заглушки — облако не включаем.
+    if (!String(FIREBASE_CONFIG.apiKey).startsWith("ВСТАВЬТЕ")) {
+        try {
+            const SDK = "https://www.gstatic.com/firebasejs/13.4.0/";
+
+            const { initializeApp } = await import(SDK + "firebase-app.js");
+            const {
+                getAuth, onAuthStateChanged, signOut,
+                signInWithEmailAndPassword, createUserWithEmailAndPassword,
+                setPersistence, browserLocalPersistence
+            } = await import(SDK + "firebase-auth.js");
+            const { getFirestore, doc, getDoc, setDoc } =
+                await import(SDK + "firebase-firestore.js");
+
+            const app = initializeApp(FIREBASE_CONFIG);
+            const auth = getAuth(app);
+            const db = getFirestore(app);
+
+            // Сессия переживает закрытие вкладки, но живёт в этом браузере.
+            await setPersistence(auth, browserLocalPersistence);
+
+            window.CS2Cloud = {
+                user: null,
+
+                register: function (email, password) {
+                    return createUserWithEmailAndPassword(auth, email, password);
+                },
+                login: function (email, password) {
+                    return signInWithEmailAndPassword(auth, email, password);
+                },
+                logout: function () {
+                    return signOut(auth);
+                },
+
+                // Документ пользователя: users/<uid>
+                load: async function () {
+                    if (!this.user) return null;
+                    const snap = await getDoc(doc(db, "users", this.user.uid));
+                    return snap.exists() ? snap.data() : null;
+                },
+
+                save: async function (state) {
+                    if (!this.user) return;
+                    await setDoc(doc(db, "users", this.user.uid), {
+                        balance: state.balance,
+                        inventory: state.inventory,
+                        tradeUrl: state.tradeUrl || "",
+                        updatedAt: Date.now()
+                    });
+                }
+            };
+
+            onAuthStateChanged(auth, function (user) {
+                window.CS2Cloud.user = user;
+                window.dispatchEvent(new CustomEvent("cs2-auth", { detail: user }));
+            });
+        } catch (e) {
+            // Нет сети или ошибка в настройках — не ломаем сайт,
+            // продолжаем в локальном режиме.
+            console.warn("Firebase не загрузился, работаем локально:", e);
+        }
+    }
+    </script>
 
     <!-- JAVASCRIPT LOGIC -->
     <script>
@@ -1195,6 +1345,41 @@
     /* ===================== СОСТОЯНИЕ =====================  */
     let state = { balance: START_BALANCE, inventory: [], tradeUrl: "" };
 
+    /* Принимает данные откуда угодно — из localStorage или из Firestore —
+       и приводит их к рабочему виду. Чужим данным не доверяем: проверяем
+       каждое поле.                                                        */
+    function adoptState(saved) {
+        if (!saved || typeof saved !== "object") return;
+
+        const bal = toMoney(saved.balance);
+        if (bal !== null) state.balance = bal;
+
+        state.inventory = Array.isArray(saved.inventory)
+            ? saved.inventory.map(function (entry) {
+                  const skin = CATALOG.find(function (s) { return s.id === (entry && entry.id); });
+                  if (!skin) return null;          // предмета больше нет в каталоге
+                  const paid = toMoney(entry.paid);
+                  return {
+                      id: skin.id,
+                      paid: paid === null ? toMoney(skin.price) : paid,
+                      at: entry.at || Date.now()
+                  };
+              }).filter(Boolean)
+            : [];
+
+        state.tradeUrl = typeof saved.tradeUrl === "string" ? saved.tradeUrl : "";
+    }
+
+    /* Перерисовать всё после смены источника данных */
+    function refreshAfterStateChange() {
+        shownBalance = null;                       // следующий показ без анимации
+        updateBalanceUI(true);
+        filterSkins();
+        renderInventory();
+        const tradeInput = document.getElementById("trade-url-input");
+        if (tradeInput) tradeInput.value = state.tradeUrl || "";
+    }
+
     function loadState() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
@@ -1227,6 +1412,15 @@
         }
     }
 
+    function cloudUser() {
+        return (window.CS2Cloud && window.CS2Cloud.user) || null;
+    }
+
+    /* Локальная копия пишется всегда — она мгновенная и работает без сети.
+       Запись в облако откладывается на 400 мс, чтобы серия быстрых действий
+       (купил, продал, купил) не превратилась в серию запросов.             */
+    let cloudSaveTimer = null;
+
     function saveState() {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1234,6 +1428,16 @@
             // приватный режим браузера — просто работаем без сохранения
             console.warn("Состояние не сохранено:", e);
         }
+
+        if (!cloudUser()) return;
+
+        clearTimeout(cloudSaveTimer);
+        cloudSaveTimer = setTimeout(function () {
+            window.CS2Cloud.save(state).catch(function (e) {
+                console.warn("Не удалось сохранить в аккаунт:", e);
+                showToast("Прогресс не сохранился в аккаунт — проверьте связь.", true);
+            });
+        }, 400);
     }
 
     function findSkin(id) {
@@ -1626,6 +1830,8 @@
     }
 
     function processDeposit() {
+        if (!requireAuth()) { closeDepositModal(); return; }
+
         const input = document.getElementById("deposit-amount");
         const errEl = document.getElementById("deposit-error");
         const raw = input.value.trim();
@@ -1681,6 +1887,169 @@
         renderInventory();
         showToast("Демо-прогресс сброшен.");
     }
+
+    /* ===================== АККАУНТ =====================
+       Работает поверх Firebase. Если настройки не заполнены,
+       window.CS2Cloud отсутствует, кнопка входа скрыта и сайт
+       ведёт себя как раньше — всё хранится в этом браузере.   */
+    let authMode = "login";
+
+    function cloudEnabled() {
+        return !!window.CS2Cloud;
+    }
+
+    /* Пускать ли к действиям с деньгами */
+    function requireAuth() {
+        if (!cloudEnabled() || cloudUser()) return true;
+        showToast("Войдите в аккаунт, чтобы покупать скины.", true);
+        openAuthModal("login");
+        return false;
+    }
+
+    function openAuthModal(mode) {
+        authMode = mode === "register" ? "register" : "login";
+        applyAuthMode();
+        document.getElementById("auth-error").textContent = "";
+        document.getElementById("auth-modal").classList.add("open");
+        document.getElementById("auth-email").focus();
+    }
+
+    function closeAuthModal() {
+        document.getElementById("auth-modal").classList.remove("open");
+    }
+
+    function toggleAuthMode() {
+        authMode = authMode === "login" ? "register" : "login";
+        applyAuthMode();
+        document.getElementById("auth-error").textContent = "";
+    }
+
+    function applyAuthMode() {
+        const isLogin = authMode === "login";
+        document.getElementById("auth-title").textContent =
+            isLogin ? "Вход в аккаунт" : "Регистрация";
+        document.getElementById("auth-submit").textContent =
+            isLogin ? "Войти" : "Создать аккаунт";
+        document.getElementById("auth-switch-text").textContent =
+            isLogin ? "Нет аккаунта?" : "Уже есть аккаунт?";
+        document.getElementById("auth-toggle").textContent =
+            isLogin ? "Зарегистрироваться" : "Войти";
+        document.getElementById("auth-password").setAttribute(
+            "autocomplete", isLogin ? "current-password" : "new-password");
+        document.getElementById("auth-hint").textContent = isLogin
+            ? "Баланс и инвентарь привязаны к аккаунту — вы увидите их с любого компьютера."
+            : "Пароль должен быть не короче 6 символов. Почта нужна только для входа.";
+    }
+
+    /* Firebase возвращает коды ошибок — переводим их на человеческий */
+    function authErrorText(code) {
+        const map = {
+            "auth/invalid-email": "Неверный формат почты.",
+            "auth/missing-password": "Введите пароль.",
+            "auth/weak-password": "Пароль слишком короткий — нужно минимум 6 символов.",
+            "auth/email-already-in-use": "Такая почта уже зарегистрирована. Войдите вместо регистрации.",
+            "auth/invalid-credential": "Неверная почта или пароль.",
+            "auth/wrong-password": "Неверная почта или пароль.",
+            "auth/user-not-found": "Такой аккаунт не найден.",
+            "auth/too-many-requests": "Слишком много попыток. Подождите немного.",
+            "auth/network-request-failed": "Нет связи с сервером. Проверьте интернет.",
+            "auth/operation-not-allowed": "Вход по почте не включён в настройках Firebase."
+        };
+        return map[code] || "Не удалось выполнить вход. Попробуйте ещё раз.";
+    }
+
+    async function submitAuth() {
+        const email = document.getElementById("auth-email").value.trim();
+        const password = document.getElementById("auth-password").value;
+        const errEl = document.getElementById("auth-error");
+        const button = document.getElementById("auth-submit");
+
+        if (!email) { errEl.textContent = "Введите почту."; return; }
+        if (!password) { errEl.textContent = "Введите пароль."; return; }
+        if (authMode === "register" && password.length < 6) {
+            errEl.textContent = "Пароль должен быть не короче 6 символов.";
+            return;
+        }
+
+        errEl.textContent = "";
+        button.disabled = true;
+        button.textContent = "Подождите...";
+
+        try {
+            if (authMode === "register") {
+                await window.CS2Cloud.register(email, password);
+                showToast("Аккаунт создан.");
+            } else {
+                await window.CS2Cloud.login(email, password);
+                showToast("Вы вошли в аккаунт.");
+            }
+            document.getElementById("auth-password").value = "";
+            closeAuthModal();
+        } catch (e) {
+            errEl.textContent = authErrorText(e && e.code);
+        } finally {
+            button.disabled = false;
+            applyAuthMode();
+        }
+    }
+
+    function onAuthButton() {
+        if (cloudUser()) {
+            window.CS2Cloud.logout().catch(function (e) {
+                console.warn("Выход не удался:", e);
+            });
+        } else {
+            openAuthModal("login");
+        }
+    }
+
+    function updateAuthUI(user) {
+        const btn = document.getElementById("auth-btn");
+        const mail = document.getElementById("user-email");
+
+        if (!cloudEnabled()) {          // облако не настроено — кнопки нет
+            btn.hidden = true;
+            mail.hidden = true;
+            return;
+        }
+
+        btn.hidden = false;
+        btn.textContent = user ? "Выйти" : "Войти";
+        mail.hidden = !user;
+        mail.textContent = user ? user.email : "";
+        mail.title = user ? user.email : "";
+    }
+
+    /* Пользователь вошёл или вышел */
+    async function onAuthChanged(user) {
+        updateAuthUI(user);
+
+        if (!user) {
+            state = { balance: START_BALANCE, inventory: [], tradeUrl: "" };
+            loadState();                 // показываем то, что лежит в этом браузере
+            refreshAfterStateChange();
+            return;
+        }
+
+        try {
+            const remote = await window.CS2Cloud.load();
+            if (remote) {
+                adoptState(remote);
+            } else {
+                // первый вход: переносим прогресс из этого браузера в аккаунт
+                await window.CS2Cloud.save(state);
+            }
+        } catch (e) {
+            console.warn("Не удалось загрузить данные аккаунта:", e);
+            showToast("Не удалось загрузить данные аккаунта.", true);
+        }
+
+        refreshAfterStateChange();
+    }
+
+    window.addEventListener("cs2-auth", function (event) {
+        onAuthChanged(event.detail);
+    });
 
     /* ===================== НАВИГАЦИЯ =====================  */
     let currentTab = "market";
@@ -1907,6 +2276,7 @@
     document.addEventListener("click", function (event) {
         const buy = event.target.closest("[data-buy]");
         if (buy && !buy.disabled) {
+            if (!requireAuth()) return;
             // положение кнопки снимаем до покупки: после неё витрина перерисуется
             const rect = buy.getBoundingClientRect();
             const bought = buySkin(buy.getAttribute("data-buy"));
@@ -1937,7 +2307,16 @@
     });
 
     document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") { closeItemModal(); closeDepositModal(); }
+        if (event.key === "Escape") {
+            closeItemModal();
+            closeDepositModal();
+            closeAuthModal();
+        }
+        // Enter в полях входа — то же, что нажать кнопку
+        if (event.key === "Enter" &&
+            document.getElementById("auth-modal").classList.contains("open")) {
+            submitAuth();
+        }
     });
 
     /* ===================== СТАРТ =====================  */
@@ -1956,6 +2335,10 @@
                 probe.onload = function () { el.src = steamAvatar; };
                 probe.src = steamAvatar;
             });
+
+        // Если облако настроено, настоящее состояние приедет событием
+        // cs2-auth. До этого показываем локальные данные.
+        updateAuthUI(cloudUser());
 
         updateBalanceUI();
         filterSkins();
